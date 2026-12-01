@@ -6,6 +6,8 @@ import { excerpt, eventTypeLabel } from '@/lib/utils';
 import LocalTime from '@/components/LocalTime';
 import Countdown from '@/components/Countdown';
 import BattalionStripes from '@/components/BattalionStripes';
+import ChatBox from '@/components/ChatBox';
+import { getCurrentUser, hasRole } from '@/lib/session';
 
 export default async function HomePage() {
   const soon = new Date(Date.now() - 3 * 3600_000);
@@ -24,6 +26,7 @@ export default async function HomePage() {
     isEnabled('battalions') ? db.battalion.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }) : [],
   ]);
   const next = events.find((e) => e.startsAt.getTime() > Date.now()) ?? events[0];
+  const user = await getCurrentUser();
 
   return (
     <div className="space-y-16">
@@ -40,10 +43,16 @@ export default async function HomePage() {
               <a href={site.discordInvite} target="_blank" rel="noreferrer" className="btn-primary px-6 py-3">
                 Join the Discord
               </a>
-              {isEnabled('applications') && (
-                <Link href="/applications" className="btn-armor px-6 py-3">
-                  Apply to serve
+              {user ? (
+                <Link href="/deck" className="btn-armor px-6 py-3">
+                  Open your command deck
                 </Link>
+              ) : (
+                isEnabled('applications') && (
+                  <Link href="/applications" className="btn-armor px-6 py-3">
+                    Apply to serve
+                  </Link>
+                )
               )}
             </div>
           </div>
@@ -158,6 +167,16 @@ export default async function HomePage() {
           </section>
         )}
       </div>
+
+      {isEnabled('chat') && (
+        <section className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+          <div className="self-center">
+            <h2 className="h-section">Open comms</h2>
+            <p className="mt-2 max-w-sm text-slate-400">Talk with troopers on the site right now. Keep it friendly, and take serious issues to a ticket on Discord.</p>
+          </div>
+          <ChatBox signedIn={!!user} staff={hasRole(user, 'STAFF')} />
+        </section>
+      )}
     </div>
   );
 }

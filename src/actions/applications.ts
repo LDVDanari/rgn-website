@@ -7,6 +7,7 @@ import { requireUser } from '@/lib/session';
 import { requireModule } from '@/lib/modules';
 import { slugify } from '@/lib/utils';
 import { notifyApplication } from '@/lib/discord';
+import { notify } from '@/lib/notify';
 
 export type Question = { id: string; label: string; type: 'short' | 'long'; required: boolean };
 
@@ -43,8 +44,9 @@ export async function reviewApplication(formData: FormData) {
   const staff = await requireUser('STAFF');
   const id = Number(formData.get('id'));
   const status = z.enum(['ACCEPTED', 'DENIED', 'PENDING']).parse(formData.get('status'));
-  await db.application.update({
+  const app = await db.application.update({
     where: { id },
+    include: { form: { select: { name: true } } },
     data: {
       status,
       reviewNote: String(formData.get('reviewNote') || '').slice(0, 5000) || null,
@@ -52,6 +54,9 @@ export async function reviewApplication(formData: FormData) {
       reviewedAt: status === 'PENDING' ? null : new Date(),
     },
   });
+  if (status !== 'PENDING') {
+    await notify(app.userId, 'application', `Your ${app.form.name} was ${status === 'ACCEPTED' ? 'accepted' : 'denied'}`, '/applications');
+  }
   revalidatePath('/admin/applications');
   revalidatePath(`/admin/applications/${id}`);
   revalidatePath('/applications');

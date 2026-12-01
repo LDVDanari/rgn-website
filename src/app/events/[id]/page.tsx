@@ -9,6 +9,7 @@ import Markdown from '@/components/Markdown';
 import LocalTime from '@/components/LocalTime';
 import Avatar from '@/components/Avatar';
 import BriefingPlayer from '@/components/BriefingPlayer';
+import Gallery from '@/components/Gallery';
 import { planetByKey } from '@/config/galaxy';
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
@@ -30,7 +31,7 @@ export default async function EventPage({ params }: { params: { id: string } }) 
   const [e, user] = await Promise.all([
     db.event.findUnique({
       where: { id },
-      include: { host: true, battalion: true, rsvps: { include: { user: true }, orderBy: { updatedAt: 'asc' } } },
+      include: { host: true, battalion: true, images: { orderBy: { sortOrder: 'asc' } }, rsvps: { include: { user: true }, orderBy: { updatedAt: 'asc' } } },
     }),
     getCurrentUser(),
   ]);
@@ -64,6 +65,24 @@ export default async function EventPage({ params }: { params: { id: string } }) 
             <Markdown>{e.description}</Markdown>
           </BriefingPlayer>
         </div>
+
+        {(e.debrief || e.images.length > 0) && (
+          <section id="debrief" className="mt-14 scroll-mt-28">
+            <div className="hazard mb-6 h-1.5" aria-hidden />
+            <p className="font-display text-sm font-bold text-stencil">After-action report</p>
+            <h2 className="mt-1 font-stencil text-4xl leading-none text-white">Debrief</h2>
+            {e.debrief && (
+              <div className="mt-6">
+                <Markdown>{e.debrief}</Markdown>
+              </div>
+            )}
+            {e.images.length > 0 && (
+              <div className="mt-8">
+                <Gallery images={e.images.map((i) => ({ url: i.url, caption: i.caption }))} />
+              </div>
+            )}
+          </section>
+        )}
       </article>
 
       <aside className="briefing-aside space-y-4">
@@ -101,6 +120,13 @@ export default async function EventPage({ params }: { params: { id: string } }) 
             ) : (
               <Link href="/login" className="btn-primary mt-2 w-full">Sign in to RSVP</Link>
             )}
+          </div>
+        )}
+
+        {e.debriefedAt && (
+          <div className="card p-5" style={{ boxShadow: 'inset 4px 0 0 #34d399, inset 0 0 0 1px #2b3643' }}>
+            <p className="label">Attended ({e.rsvps.filter((r) => r.attended).length})</p>
+            <p className="text-sm text-slate-300">{e.rsvps.filter((r) => r.attended).map((r) => r.user.name).join(', ') || 'Not recorded'}</p>
           </div>
         )}
 

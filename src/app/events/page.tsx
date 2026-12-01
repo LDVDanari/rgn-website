@@ -16,18 +16,18 @@ export default async function EventsPage({ searchParams }: { searchParams: { pas
     where: past ? { startsAt: { lt: cutoff } } : { startsAt: { gte: cutoff } },
     orderBy: { startsAt: past ? 'desc' : 'asc' },
     take: 50,
-    include: { battalion: true, host: true, _count: { select: { rsvps: { where: { status: 'GOING' } } } } },
+    include: { battalion: true, host: true, _count: { select: { rsvps: { where: { status: 'GOING' } }, images: true } } },
   });
 
   return (
     <>
       <PageHeader
-        title="Operations & events"
-        subtitle="Times are shown in your local timezone"
+        title={past ? "Ops archive" : "Operations & events"}
+        subtitle={past ? "Finished operations, with after-action reports and screenshots" : "Times are shown in your local timezone"}
         action={
           <div className="flex gap-2">
             <Link href="/events" className={past ? 'btn-ghost' : 'btn-primary'}>Upcoming</Link>
-            <Link href="/events?past=1" className={past ? 'btn-primary' : 'btn-ghost'}>Past</Link>
+            <Link href="/events?past=1" className={past ? 'btn-primary' : 'btn-ghost'}>Ops archive</Link>
           </div>
         }
       />
@@ -46,6 +46,8 @@ export default async function EventsPage({ searchParams }: { searchParams: { pas
               <div className="flex flex-wrap items-center gap-2">
                 <span className="pill bg-panel2 text-muted">{eventTypeLabel[e.type]}</span>
                 {e.cancelled && <span className="pill bg-red-950 text-red-300">Cancelled</span>}
+                {e.debriefedAt && <span className="pill bg-emerald-400 text-ink">Debriefed</span>}
+                {e._count.images > 0 && <span className="pill bg-panel2 text-muted">{e._count.images} screenshots</span>}
                 {e.battalion && (
                   <span className="pill" style={{ background: `${e.battalion.color}33`, color: e.battalion.color }}>
                     {e.battalion.shortName}

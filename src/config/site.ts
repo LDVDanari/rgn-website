@@ -22,6 +22,10 @@ export const modules = {
   battalions: true,
   forums: true,
   applications: true,
+  archive: true,
+  medals: true,
+  chat: true,
+  notifications: true,
 } as const;
 
 export type ModuleKey = keyof typeof modules;
@@ -32,6 +36,16 @@ export const nav: { module: ModuleKey; label: string; href: string }[] = [
   { module: 'events', label: 'Operations', href: '/events' },
   { module: 'events', label: 'Galaxy', href: '/map' },
   { module: 'battalions', label: 'Battalions', href: '/battalions' },
+  { module: 'archive', label: 'Archive', href: '/archive' },
   { module: 'forums', label: 'Forums', href: '/forums' },
   { module: 'applications', label: 'Applications', href: '/applications' },
+];
+
+// Holocron archive sections, in display order.
+export const archiveSections: { key: string; label: string; blurb: string }[] = [
+  { key: 'rules', label: 'Rules', blurb: 'Server and community rules everyone follows' },
+  { key: 'sops', label: 'SOPs', blurb: 'Standard operating procedures for deployments' },
+  { key: 'ranks', label: 'Ranks', blurb: 'Rank structure, promotions and responsibilities' },
+  { key: 'guides', label: 'Guides', blurb: 'How-tos for new and returning troopers' },
+  { key: 'lore', label: 'Lore', blurb: 'The story of our server and its campaign' },
 ];

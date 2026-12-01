@@ -4,6 +4,7 @@
 import { site } from '@/config/site';
 import { barcode, clearance, ctNumber } from '@/lib/trooper';
 import type { Role } from '@prisma/client';
+import { RibbonBar, type MedalLook } from './MedalBadge';
 
 export type CardUser = {
   name: string;
@@ -12,6 +13,8 @@ export type CardUser = {
   role: Role;
   createdAt: Date;
   battalion: { name: string; shortName: string; color: string } | null;
+  medals?: MedalLook[];
+  opsAttended?: number;
 };
 
 export default function TrooperCard({ user }: { user: CardUser }) {
@@ -55,13 +58,18 @@ export default function TrooperCard({ user }: { user: CardUser }) {
               <dd className="font-bold">{user.createdAt.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</dd>
             </div>
             <div>
-              <dt className="font-display text-xs font-bold text-ink/50">Status</dt>
-              <dd className="font-bold text-emerald-700">Active</dd>
+              <dt className="font-display text-xs font-bold text-ink/50">Ops attended</dt>
+              <dd className="font-bold">{user.opsAttended ?? 0}</dd>
             </div>
           </dl>
         </div>
       </div>
 
+      {user.medals && user.medals.length > 0 && (
+        <div className="px-6 pb-3">
+          <RibbonBar medals={user.medals.slice(0, 12)} />
+        </div>
+      )}
       <div className="flex items-end justify-between gap-4 border-t border-ink/10 px-6 py-3">
         <div className="flex h-8 items-end gap-[2px]" aria-hidden>
           {barcode(user.steamId).map((wdt, i) => (

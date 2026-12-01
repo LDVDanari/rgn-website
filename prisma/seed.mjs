@@ -62,6 +62,42 @@ const forms = [
   },
 ];
 
+const medals = [
+  { name: 'Deployment Ribbon', description: 'Completed a first operation with the Grand Army', shape: 'disc', color: '#cfd6de', ribbon: '#4b6a9b', sortOrder: 0 },
+  { name: 'Valor Star', description: 'Acts of courage under fire', shape: 'star', color: '#e3b23c', ribbon: '#c82634', sortOrder: 1 },
+  { name: 'Shield of the Line', description: 'Held a position against overwhelming odds', shape: 'shield', color: '#a3adb8', ribbon: '#3f8f3f', sortOrder: 2 },
+  { name: 'Command Hex', description: 'Outstanding leadership of a squad or battalion', shape: 'hex', color: '#5fd4ff', ribbon: '#151a20', sortOrder: 3 },
+  { name: 'Veteran Chevrons', description: 'Twenty-five operations attended', shape: 'chevron', color: '#e7ebef', ribbon: '#a1452b', sortOrder: 4 },
+];
+
+const archive = [
+  {
+    slug: 'server-rules', section: 'rules', sortOrder: 0, title: 'Server rules',
+    summary: 'The rules every trooper agrees to by joining the server.',
+    body: `## Respect\n- Treat every player and staff member with respect, in character and out.\n- No harassment, hate speech or targeted toxicity.\n\n## Roleplay\n- Stay in character in roleplay areas. Use OOC chat sparingly.\n- No random killing. Combat needs a roleplay reason or an active operation.\n- Follow your chain of command during operations.\n\n## Fair play\n- No exploits, cheats or abusing bugs. Report bugs in a Discord ticket.\n- Don't metagame: only act on what your character knows.\n\n## Staff\n- Staff decisions in the moment are final. Appeal later through a ticket.`,
+  },
+  {
+    slug: 'deployment-sop', section: 'sops', sortOrder: 0, title: 'Deployment SOP',
+    summary: 'How an operation runs, from briefing to debrief.',
+    body: `## Before the op\n- RSVP on the website so command can plan squads.\n- Report to the briefing area 10 minutes before start.\n\n## Briefing\n- The host reads the briefing and assigns squads.\n- Ask questions now. Radio discipline starts at deployment.\n\n## During the op\n- Follow your squad lead. Call contacts with direction and distance.\n- Medics have priority on the radio for casualty calls.\n\n## After the op\n- Return to base and stand by for the debrief.\n- Medals and attendance are posted on the website.`,
+  },
+  {
+    slug: 'rank-structure', section: 'ranks', sortOrder: 0, title: 'Rank structure',
+    summary: 'Enlisted and officer ranks, and how promotions work.',
+    body: `## Enlisted\n| Rank | Requirement |\n| --- | --- |\n| Private | Complete basic training |\n| Corporal | 5 operations and a squad lead's recommendation |\n| Sergeant | 15 operations and a passed leadership check |\n\n## Officers\n| Rank | Requirement |\n| --- | --- |\n| Lieutenant | Selected by battalion command |\n| Captain | Leads a company, selected by command staff |\n| Commander | Leads a battalion |\n\n## Promotions\nPromotions are reviewed weekly. Attendance on the website counts toward requirements.`,
+  },
+  {
+    slug: 'new-trooper-guide', section: 'guides', sortOrder: 0, title: 'New trooper guide',
+    summary: 'Your first hour on the server.',
+    body: `## 1. Sign in\nSign in on the website with Steam so your attendance and medals are tracked.\n\n## 2. Pick a home battalion\nSet it on your ID card. You can try different battalions during open trainings.\n\n## 3. Join basic training\nCheck the ops schedule for the next CT Basic Training and RSVP.\n\n## 4. Learn the SOPs\nRead the Deployment SOP before your first operation.`,
+  },
+  {
+    slug: 'campaign-overview', section: 'lore', sortOrder: 0, title: 'Campaign overview',
+    summary: 'Where our story begins.',
+    body: `## The setting\nThe war has dragged on for years. Supply lines are stretched, and the Grand Army fights on more fronts than it can hold.\n\n## Our story\nRancor Gaming Network follows a task force assembled from several battalions, deployed wherever the fighting is worst. What happens next is written by your operations.\n\n## Write the history\nCommand adds to this page after major campaigns. Debriefs from each operation are linked from the ops archive.`,
+  },
+];
+
 async function main() {
   for (const b of battalions) {
     await db.battalion.upsert({
@@ -80,7 +116,19 @@ async function main() {
   for (const f of forms) {
     await db.applicationForm.upsert({ where: { slug: f.slug }, update: {}, create: f });
   }
-  console.log(`Seeded ${battalions.length} battalions, ${categories.length} forum categories, ${forms.length} application forms.`);
+  for (const m of medals) {
+    const exists = await db.medal.findFirst({ where: { name: m.name } });
+    if (!exists) await db.medal.create({ data: m });
+  }
+  const author = await db.user.findFirst({ where: { role: 'ADMIN' } });
+  if (author) {
+    for (const a of archive) {
+      await db.archivePage.upsert({ where: { slug: a.slug }, update: {}, create: { ...a, authorId: author.id } });
+    }
+  } else {
+    console.log('Archive pages skipped: sign in once as an admin, then run the seed again.');
+  }
+  console.log(`Seeded ${battalions.length} battalions, ${categories.length} forum categories, ${forms.length} application forms, ${medals.length} medals${author ? `, ${archive.length} archive pages` : ''}.`);
 }
 
 main()

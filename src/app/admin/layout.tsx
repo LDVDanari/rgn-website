@@ -13,6 +13,9 @@ const items: { href: string; label: string; module?: ModuleKey; adminOnly?: bool
   { href: '/admin/forms', label: 'Application Forms', module: 'applications', adminOnly: true },
   { href: '/admin/battalions', label: 'Battalions', module: 'battalions', adminOnly: true },
   { href: '/admin/forums', label: 'Forum Categories', module: 'forums', adminOnly: true },
+  { href: '/admin/archive', label: 'Holocron Archive', module: 'archive' },
+  { href: '/admin/medals', label: 'Medals', module: 'medals' },
+  { href: '/admin/debriefs', label: 'Op Debriefs', module: 'events' },
   { href: '/admin/users', label: 'Users & Roles', adminOnly: true },
 ];
 

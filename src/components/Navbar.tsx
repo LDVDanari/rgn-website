@@ -3,6 +3,9 @@ import { site } from '@/config/site';
 import { enabledNav } from '@/lib/modules';
 import { getCurrentUser, hasRole } from '@/lib/session';
 import Avatar from './Avatar';
+import NotificationBell from './NotificationBell';
+import SearchButton from './SearchButton';
+import { isEnabled } from '@/lib/modules';
 
 export default async function Navbar() {
   const user = await getCurrentUser().catch(() => null);
@@ -29,6 +32,7 @@ export default async function Navbar() {
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
+          <SearchButton />
           <a href={site.discordInvite} target="_blank" rel="noreferrer" className="hidden font-display text-[15px] font-bold text-ink/70 hover:text-ink sm:block">
             Discord
           </a>
@@ -39,7 +43,8 @@ export default async function Navbar() {
                   Command
                 </Link>
               )}
-              <Link href="/profile" className="flex items-center gap-2" title="Your ID card">
+              {isEnabled('notifications') && <NotificationBell />}
+              <Link href="/deck" className="flex items-center gap-2" title="Your command deck">
                 <Avatar src={user.avatar} name={user.name} size={32} />
                 <span className="hidden text-sm font-bold text-ink lg:block">{user.name}</span>
               </Link>

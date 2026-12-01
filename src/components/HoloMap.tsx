@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Planet } from '@/config/galaxy';
 import { calm } from '@/lib/effects';
 
-export type MapOp = { id: number; title: string; type: string; startsAt: string; planet: string; battalion: { shortName: string; color: string } | null; going: number };
+export type MapOp = { id: number; title: string; type: string; startsAt: string; planet: string; battalion: { shortName: string; color: string } | null; going: number; past?: boolean };
 
 export default function HoloMap({ planets, ops }: { planets: Planet[]; ops: MapOp[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -19,7 +19,7 @@ export default function HoloMap({ planets, ops }: { planets: Planet[]; ops: MapO
     for (const o of ops) (m[o.planet] ??= []).push(o);
     return m;
   }, [ops]);
-  const firstWithOps = planets.find((p) => opsByPlanet[p.key])?.key ?? planets[0]?.key ?? null;
+  const firstWithOps = planets.find((p) => opsByPlanet[p.key]?.some((o) => !o.past))?.key ?? planets.find((p) => opsByPlanet[p.key])?.key ?? planets[0]?.key ?? null;
   const [selected, setSelected] = useState<string | null>(firstWithOps);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
@@ -110,7 +110,9 @@ export default function HoloMap({ planets, ops }: { planets: Planet[]; ops: MapO
       screen = [];
       const placed = planets.map((pl) => ({ pl, p: project(pl.x, pl.y, 0) })).sort((a, b) => b.p.depth - a.p.depth);
       for (const { pl, p } of placed) {
-        const hasOps = !!opsByPlanet[pl.key];
+        const all = opsByPlanet[pl.key] ?? [];
+        const hasOps = all.some((o) => !o.past);
+        const hasPast = all.some((o) => o.past);
         const isSel = selectedRef.current === pl.key;
         const isHover = hoverRef.current === pl.key;
         const r = (hasOps ? 7 : 5) * p.persp * (isSel || isHover ? 1.3 : 1);
@@ -123,6 +125,15 @@ export default function HoloMap({ planets, ops }: { planets: Planet[]; ops: MapO
         ctx.lineTo(base.sx, base.sy);
         ctx.stroke();
 
+        if (hasPast && !hasOps) {
+          ctx.strokeStyle = 'rgba(163,173,184,0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, r + 6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
         if (hasOps) {
           const pulse = still ? 0.5 : (Math.sin(t / 300) + 1) / 2;
           ctx.strokeStyle = `rgba(227,178,60,${0.35 + pulse * 0.5})`;
@@ -144,9 +155,9 @@ export default function HoloMap({ planets, ops }: { planets: Planet[]; ops: MapO
           ctx.lineWidth = 1.5;
           ctx.strokeRect(p.sx - r - 8, p.sy - r - 8, (r + 8) * 2, (r + 8) * 2);
         }
-        if (isSel || isHover || hasOps) {
+        if (isSel || isHover || hasOps || hasPast) {
           ctx.font = '700 13px "Saira Condensed", system-ui, sans-serif';
-          ctx.fillStyle = hasOps ? '#f3d27a' : '#dbe7f3';
+          ctx.fillStyle = hasOps ? '#f3d27a' : hasPast ? '#a3adb8' : '#dbe7f3';
           ctx.textAlign = 'center';
           ctx.fillText(pl.name, p.sx, p.sy - r - 12);
         }
@@ -262,11 +273,11 @@ export default function HoloMap({ planets, ops }: { planets: Planet[]; ops: MapO
             <div className="mt-5 flex-1 space-y-2">
               {selOps.length === 0 && <p className="text-muted">No operations planned here.</p>}
               {selOps.map((o) => (
-                <Link key={o.id} href={`/events/${o.id}`} className="card block p-4" style={{ boxShadow: `inset 4px 0 0 ${o.battalion?.color ?? '#e3b23c'}, inset 0 0 0 1px #2b3643` }}>
+                <Link key={o.id} href={`/events/${o.id}`} className={`card block p-4 ${o.past ? 'opacity-60' : ''}`} style={{ boxShadow: `inset 4px 0 0 ${o.battalion?.color ?? '#e3b23c'}, inset 0 0 0 1px #2b3643` }}>
                   <span className="block font-display text-lg font-extrabold text-white">{o.title}</span>
                   <span className="block text-sm text-muted">
                     {new Date(o.startsAt).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
-                    {o.battalion ? `, ${o.battalion.shortName}` : ''}, {o.going} going
+                    {o.battalion ? `, ${o.battalion.shortName}` : ''}, {o.past ? 'past campaign' : `${o.going} going`}
                   </span>
                 </Link>
               ))}

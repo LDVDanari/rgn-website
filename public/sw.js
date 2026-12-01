@@ -1,0 +1,24 @@
+// Service worker: shows push alerts and opens the right page when clicked.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) {}
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Rancor Gaming Network', {
+      body: data.body || '',
+      icon: '/logo.svg',
+      badge: '/logo.svg',
+      data: { url: data.url || '/' },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || '/', self.location.origin).href;
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) if (c.url === url && 'focus' in c) return c.focus();
+      return clients.openWindow(url);
+    }),
+  );
+});

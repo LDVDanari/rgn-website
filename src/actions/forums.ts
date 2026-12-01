@@ -6,6 +6,8 @@ import { db } from '@/lib/db';
 import { hasRole, requireUser } from '@/lib/session';
 import { requireModule } from '@/lib/modules';
 import { slugify } from '@/lib/utils';
+import { findMentions, notify } from '@/lib/notify';
+import { isReaction } from '@/lib/reactions';
 
 const body = z.string().trim().min(1).max(20_000);
 
@@ -56,6 +58,8 @@ export async function createThread(formData: FormData) {
   const thread = await db.forumThread.create({
     data: { title, categoryId, authorId: user.id, posts: { create: { body: text, authorId: user.id } } },
   });
+  const mentioned = await findMentions(text, user.id);
+  if (mentioned.length) await notify(mentioned, 'mention', `${user.name} mentioned you in "${title}"`, `/forums/thread/${thread.id}`);
   revalidatePath(`/forums/${cat.slug}`);
   revalidatePath('/forums');
   redirect(`/forums/thread/${thread.id}`);
@@ -73,10 +77,16 @@ export async function replyToThread(formData: FormData) {
   if (thread.locked && !staff) throw new Error('Thread is locked');
   if (thread.category.staffOnlyView && !staff) throw new Error('Not allowed');
 
-  await db.$transaction([
+  const [post] = await db.$transaction([
     db.forumPost.create({ data: { threadId, authorId: user.id, body: text } }),
     db.forumThread.update({ where: { id: threadId }, data: { lastPostAt: new Date() } }),
   ]);
+  const link = `/forums/thread/${threadId}#post-${post.id}`;
+  const mentioned = await findMentions(text, user.id);
+  if (mentioned.length) await notify(mentioned, 'mention', `${user.name} mentioned you in "${thread.title}"`, link);
+  if (thread.authorId !== user.id && !mentioned.includes(thread.authorId)) {
+    await notify(thread.authorId, 'reply', `${user.name} replied to "${thread.title}"`, link);
+  }
   revalidatePath(`/forums/thread/${threadId}`);
   revalidatePath(`/forums/${thread.category.slug}`);
 }
@@ -119,4 +129,19 @@ export async function moderateThread(formData: FormData) {
   if (action === 'lock') await db.forumThread.update({ where: { id }, data: { locked: !t.locked } });
   revalidatePath(`/forums/thread/${id}`);
   revalidatePath('/forums', 'layout');
+}
+
+export async function toggleReaction(formData: FormData) {
+  requireModule('forums');
+  const user = await requireUser();
+  const postId = Number(formData.get('postId'));
+  const kind = String(formData.get('kind'));
+  if (!isReaction(kind)) return;
+  const post = await db.forumPost.findUnique({ where: { id: postId }, select: { threadId: true } });
+  if (!post) return;
+  const key = { postId_userId_kind: { postId, userId: user.id, kind } };
+  const existing = await db.forumReaction.findUnique({ where: key });
+  if (existing) await db.forumReaction.delete({ where: key });
+  else await db.forumReaction.create({ data: { postId, userId: user.id, kind } });
+  revalidatePath(`/forums/thread/${post.threadId}`);
 }

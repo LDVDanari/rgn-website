@@ -33,6 +33,13 @@ model User {
   posts         ForumPost[]
   applications  Application[]   @relation("Applicant")
   reviews       Application[]   @relation("Reviewer")
+  notifications Notification[]
+  pushSubs      PushSubscription[]
+  reactions     ForumReaction[]
+  chat          ChatMessage[]
+  medals        MedalAward[]    @relation("Recipient")
+  medalsGiven   MedalAward[]    @relation("Awarder")
+  archivePages  ArchivePage[]
 }
 
 // ---------- Announcements ----------
@@ -75,6 +82,10 @@ model Event {
   endsAt      DateTime?
   location    String?     @db.VarChar(120)
   planet      String?     @db.VarChar(40) // key from src/config/galaxy.ts, shown on the holotable map
+  debrief     String?     @db.Text        // after-action report (Markdown), written after the op
+  debriefedAt DateTime?
+  images      EventImage[]
+  medals      MedalAward[]
   cancelled   Boolean     @default(false)
   hostId      Int
   host        User        @relation("EventHost", fields: [hostId], references: [id])
@@ -90,6 +101,8 @@ model EventRsvp {
   eventId   Int
   userId    Int
   status    RsvpStatus
+  attended  Boolean?   // set by staff in the debrief
+  remindedAt DateTime? // op reminder sent
   event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   updatedAt DateTime   @updatedAt
@@ -153,6 +166,7 @@ model ForumPost {
   body      String      @db.Text
   createdAt DateTime    @default(now())
   editedAt  DateTime?
+  reactions ForumReaction[]
 
   @@index([threadId, createdAt])
 }
@@ -192,4 +206,109 @@ model Application {
   reviewedAt DateTime?
 
   @@index([status, createdAt])
+}
+
+// ---------- Ops debrief screenshots ----------
+
+model EventImage {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  url       String   @db.VarChar(500)
+  caption   String?  @db.VarChar(200)
+  sortOrder Int      @default(0)
+}
+
+// ---------- Forum reactions & live chat ----------
+
+model ForumReaction {
+  postId Int
+  userId Int
+  kind   String    @db.VarChar(16) // key from REACTIONS in src/lib/reactions.ts
+  post   ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId, kind])
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String   @db.VarChar(300)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// ---------- Notifications ----------
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String   @db.VarChar(24) // reply | mention | application | medal | reminder
+  title     String   @db.VarChar(200)
+  url       String   @db.VarChar(300)
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read, createdAt])
+}
+
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique @db.VarChar(500)
+  p256dh    String   @db.VarChar(200)
+  auth      String   @db.VarChar(100)
+  createdAt DateTime @default(now())
+}
+
+// ---------- Medals & service records ----------
+
+model Medal {
+  id          Int          @id @default(autoincrement())
+  name        String       @db.VarChar(80)
+  description String       @db.VarChar(300)
+  shape       String       @default("star") @db.VarChar(16) // star | hex | shield | disc | chevron
+  color       String       @default("#e3b23c") @db.VarChar(9)
+  ribbon      String       @default("#c82634") @db.VarChar(9)
+  sortOrder   Int          @default(0)
+  awards      MedalAward[]
+}
+
+model MedalAward {
+  id          Int      @id @default(autoincrement())
+  medalId     Int
+  medal       Medal    @relation(fields: [medalId], references: [id], onDelete: Cascade)
+  userId      Int
+  user        User     @relation("Recipient", fields: [userId], references: [id], onDelete: Cascade)
+  awardedById Int
+  awardedBy   User     @relation("Awarder", fields: [awardedById], references: [id])
+  eventId     Int?
+  event       Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  citation    String?  @db.VarChar(300)
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ---------- Holocron archive (rules, SOPs, ranks, lore) ----------
+
+model ArchivePage {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(150)
+  slug      String   @unique @db.VarChar(170)
+  section   String   @db.VarChar(40) // see archiveSections in src/config/site.ts
+  summary   String?  @db.VarChar(300)
+  body      String   @db.MediumText
+  sortOrder Int      @default(0)
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id])
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@index([section, sortOrder])
 }

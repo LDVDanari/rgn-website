@@ -6,7 +6,7 @@ import { getCurrentUser, hasRole } from '@/lib/session';
 import { createThread } from '@/actions/forums';
 import PageHeader from '@/components/PageHeader';
 import LocalTime from '@/components/LocalTime';
-import MarkdownField from '@/components/MarkdownField';
+import RichEditor from '@/components/RichEditor';
 
 export default async function CategoryPage({ params, searchParams }: { params: { slug: string }; searchParams: { new?: string } }) {
   requireModule('forums');
@@ -52,7 +52,7 @@ export default async function CategoryPage({ params, searchParams }: { params: {
             <label className="label" htmlFor="title">Title</label>
             <input id="title" name="title" required maxLength={150} className="input" />
           </div>
-          <MarkdownField name="body" label="Post" rows={8} />
+          <RichEditor name="body" label="Post" rows={8} />
           <button className="btn-primary">Post thread</button>
         </form>
       )}
