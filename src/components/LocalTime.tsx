@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-type Style = 'full' | 'date' | 'short' | 'relative';
+type Style = 'full' | 'date' | 'short' | 'relative' | 'weekday' | 'time';
 
 function fmt(d: Date, style: Style) {
   if (style === 'relative') {
@@ -13,6 +13,8 @@ function fmt(d: Date, style: Style) {
     if (Math.abs(hrs) < 24) return rtf.format(hrs, 'hour');
     return rtf.format(Math.round(hrs / 24), 'day');
   }
+  if (style === 'weekday') return d.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  if (style === 'time') return d.toLocaleString(undefined, { hour: 'numeric', minute: '2-digit' });
   const opts: Intl.DateTimeFormatOptions =
     style === 'date'
       ? { dateStyle: 'medium' }

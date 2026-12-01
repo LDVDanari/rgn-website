@@ -1,11 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=Share+Tech+Mono&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira+Condensed:wght@500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Share+Tech+Mono&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+  RGN design language: clone armor + visor glass.
+  - Armor plates (light) frame the site: nav, hero, page headers, footer.
+  - Visor glass (dark) holds content; the starfield shows through it.
+  - Plates and panels have chamfered corners, like armor plating.
+  - Battalion colors appear as stripes, the way units mark their armor.
+  - Motion is saved for: the terminal login, the hero plate-lock, the
+    deployment countdown, and responses to what the user does.
+*/
+
 :root {
   --accent: 200 38 52;
+  --cut: 14px;
 }
 
 html {
@@ -13,182 +24,181 @@ html {
 }
 
 body {
-  @apply bg-bg font-body text-slate-200 antialiased;
+  @apply bg-bg font-body text-[16px] leading-relaxed text-slate-200 antialiased;
+}
+
+@layer components {
+/* Shapes */
+.chamfer {
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+.chamfer-sm {
+  --cut: 8px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+
+/* Armor plate: white ceramic with a top highlight and panel seams */
+.plate {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.85), transparent 2px),
+    linear-gradient(180deg, #eef1f4, #dfe4e9);
+  color: theme('colors.ink');
+}
+.plate-seams {
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -20%, rgb(var(--accent) / 0.12), transparent),
-    linear-gradient(to bottom, transparent, #0a0d12 600px);
+    linear-gradient(90deg, transparent calc(100% - 1px), rgb(21 26 32 / 0.12) 0),
+    linear-gradient(180deg, rgb(255 255 255 / 0.9), transparent 2px),
+    linear-gradient(180deg, #eef1f4, #dfe4e9);
+  background-size: 160px 100%, 100% 100%, 100% 100%;
+}
+
 }
 
 @layer components {
   .container-x {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
   }
+  /* Visor-glass panel */
   .card {
-    @apply relative rounded-lg border border-line bg-panel/80 backdrop-blur-sm;
+    @apply chamfer relative bg-panel/90 backdrop-blur-sm;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 0 0 1px theme('colors.line');
   }
-  /* Holo corner brackets on every card */
-  .card::before,
-  .card::after {
-    content: '';
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    pointer-events: none;
-    border-color: rgb(95 212 255 / 0.55);
-    transition: all 0.25s ease;
+  a.card {
+    transition: background-color 0.2s ease, transform 0.2s ease;
   }
-  .card::before { top: -1px; left: -1px; border-top: 1px solid; border-left: 1px solid; border-top-left-radius: 8px; }
-  .card::after { bottom: -1px; right: -1px; border-bottom: 1px solid; border-right: 1px solid; border-bottom-right-radius: 8px; }
-  a.card:hover::before,
-  a.card:hover::after { width: 28px; height: 28px; border-color: rgb(var(--accent)); }
-  a.card:hover { box-shadow: 0 0 0 1px rgb(var(--accent) / 0.25), 0 0 24px -6px rgb(var(--accent) / 0.45); }
+  a.card:hover {
+    @apply bg-panel2;
+  }
+  a.card:active {
+    transform: translateY(1px);
+  }
   .btn {
-    @apply inline-flex items-center justify-center whitespace-nowrap rounded-md px-4 py-2 font-display text-sm font-semibold uppercase tracking-wider transition disabled:opacity-50;
+    @apply chamfer-sm inline-flex items-center justify-center gap-2 whitespace-nowrap px-5 py-2.5 font-display text-[15px] font-bold uppercase tracking-wide transition disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-accent text-white hover:brightness-110;
-    box-shadow: 0 0 18px -4px rgb(var(--accent) / 0.7);
+    @apply btn bg-accent text-white hover:brightness-110 active:translate-y-px;
   }
   .btn-ghost {
-    @apply btn border border-line bg-panel2 text-slate-200 hover:border-accent/60;
+    @apply btn bg-panel2 text-slate-100 hover:bg-line active:translate-y-px;
+    box-shadow: inset 0 0 0 1px theme('colors.line');
+  }
+  .btn-armor {
+    @apply btn bg-ink text-armor hover:bg-black active:translate-y-px;
   }
   .btn-danger {
-    @apply btn border border-red-900 bg-red-950/60 text-red-300 hover:bg-red-900/60;
+    @apply btn bg-red-950/70 text-red-300 hover:bg-red-900/70;
   }
   .input {
-    @apply w-full rounded-md border border-line bg-bg px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent focus:outline-none;
+    @apply w-full rounded-none border border-line bg-bg px-3 py-2 text-[15px] text-slate-100 placeholder:text-slate-500 focus:border-stencil focus:outline-none;
   }
   .label {
-    @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-muted;
+    @apply mb-1 block font-display text-sm font-semibold tracking-wide text-muted;
   }
   .h-section {
-    @apply font-display text-2xl font-bold uppercase tracking-wide;
+    @apply font-display text-3xl font-bold tracking-tight text-white;
   }
   .pill {
-    @apply inline-flex items-center rounded px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider;
+    @apply chamfer-sm inline-flex items-center px-2 py-0.5 font-display text-xs font-bold tracking-wide;
+    --cut: 5px;
   }
 }
 
-/* Markdown content */
-.prose-rgn {
-  @apply space-y-4 leading-relaxed text-slate-300;
-}
-.prose-rgn h1,
-.prose-rgn h2,
-.prose-rgn h3 {
-  @apply font-display font-bold uppercase tracking-wide text-white;
-}
-.prose-rgn h1 { @apply text-3xl; }
-.prose-rgn h2 { @apply text-2xl; }
-.prose-rgn h3 { @apply text-xl; }
-.prose-rgn a { @apply text-accent underline underline-offset-2; }
-.prose-rgn ul { @apply list-disc space-y-1 pl-6; }
-.prose-rgn ol { @apply list-decimal space-y-1 pl-6; }
-.prose-rgn blockquote { @apply border-l-4 border-accent/60 pl-4 italic text-slate-400; }
-.prose-rgn code { @apply rounded bg-panel2 px-1 py-0.5 text-sm; }
-.prose-rgn pre { @apply overflow-x-auto rounded bg-panel2 p-3; }
-.prose-rgn img { @apply max-w-full rounded; }
-.prose-rgn table { @apply w-full border-collapse text-sm; }
-.prose-rgn th,
-.prose-rgn td { @apply border border-line px-3 py-1.5 text-left; }
-.prose-rgn hr { @apply border-line; }
-
-/* ================= Star Wars terminal / holo layer ================= */
-
-/* CRT scanlines over the whole site (very subtle) */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  pointer-events: none;
-  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px);
-  mix-blend-mode: overlay;
+:focus-visible {
+  outline: 2px solid theme('colors.stencil');
+  outline-offset: 2px;
 }
 
-/* Nav links: scan underline + chromatic glitch on hover */
-.nav-link { position: relative; }
+/* Nav: a red bar slides under the hovered link */
+.nav-link {
+  position: relative;
+}
 .nav-link::after {
   content: '';
   position: absolute;
-  left: 12px; right: 12px; bottom: 4px;
-  height: 1px;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 3px;
   background: rgb(var(--accent));
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.25s ease;
-  box-shadow: 0 0 8px rgb(var(--accent));
+  transition: transform 0.2s ease;
 }
-.nav-link:hover::after { transform: scaleX(1); }
-.nav-link:hover { animation: glitch 0.35s steps(2) 1; }
-@keyframes glitch {
-  0% { text-shadow: 2px 0 rgb(var(--accent)), -2px 0 #5fd4ff; transform: translateX(1px); }
-  50% { text-shadow: -2px 0 rgb(var(--accent)), 2px 0 #5fd4ff; transform: translateX(-1px); }
-  100% { text-shadow: none; transform: none; }
+.nav-link:hover::after,
+.nav-link[aria-current='page']::after {
+  transform: scaleX(1);
 }
 
-/* Page materialize transition (template.tsx) */
-.page-in { animation: page-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+/* Quick, quiet page change */
+.page-in {
+  animation: page-in 0.25s ease-out both;
+}
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(10px); filter: blur(4px) brightness(1.6); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-.page-sweep {
-  background: linear-gradient(90deg, transparent, #5fd4ff, transparent);
-  box-shadow: 0 0 12px #5fd4ff;
-  animation: sweep 0.7s ease-out both;
-}
-@keyframes sweep {
-  from { transform: translateY(0); opacity: 1; }
-  to { transform: translateY(60vh); opacity: 0; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-/* Holo flicker for hero titles */
-.holo-flicker { animation: flicker 6s infinite; text-shadow: 0 0 18px rgb(var(--accent) / 0.35); }
-@keyframes flicker {
-  0%, 92%, 100% { opacity: 1; }
-  93% { opacity: 0.6; }
-  94% { opacity: 1; }
-  96% { opacity: 0.75; transform: skewX(-2deg); }
-  97% { opacity: 1; transform: none; }
+/* ---------- Hero: armor plates lock in, name stencils on, visor powers up ---------- */
+.hero-plate-l { animation: plate-l 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+.hero-plate-r { animation: plate-r 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15) 0.08s both; }
+@keyframes plate-l { from { transform: translateX(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes plate-r { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+.stencil-in {
+  animation: stencil-in 0.9s steps(12) 0.45s both;
+  -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent 50%);
+  mask-image: linear-gradient(90deg, #000 50%, transparent 50%);
+  -webkit-mask-size: 200% 100%;
+  mask-size: 200% 100%;
 }
-
-/* Hero grid floor */
-.holo-grid {
-  background-image:
-    linear-gradient(rgb(95 212 255 / 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(95 212 255 / 0.12) 1px, transparent 1px);
-  background-size: 40px 40px;
-  transform: perspective(500px) rotateX(60deg);
-  transform-origin: bottom;
-  mask-image: linear-gradient(to top, black, transparent 80%);
-  animation: grid-move 4s linear infinite;
+@keyframes stencil-in {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
 }
-@keyframes grid-move { to { background-position: 0 40px; } }
+.visor-on { animation: visor-on 0.9s ease-out 0.75s both; }
+@keyframes visor-on {
+  0% { opacity: 0; filter: brightness(3); }
+  20% { opacity: 0.8; }
+  30% { opacity: 0.2; }
+  45% { opacity: 1; filter: brightness(1.6); }
+  100% { opacity: 1; filter: none; }
+}
+/* The hero waits for the terminal login to finish */
+html:not(.rgn-booted) .hero-anim * { animation-play-state: paused !important; }
+html:not(.rgn-booted) .hero-anim { animation-play-state: paused !important; }
 
-/* Emblem rotations */
-.spin-slow { animation: spin 40s linear infinite; }
-.spin-rev { animation: spin 26s linear infinite reverse; }
-.spin-fast { animation: spin 4s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.holo-emblem { filter: drop-shadow(0 0 22px rgb(95 212 255 / 0.25)); animation: hover-float 6s ease-in-out infinite; }
-@keyframes hover-float { 50% { transform: translateY(-8px); } }
+/* Countdown digits tick */
+.tick { animation: tick 0.35s ease-out; }
+@keyframes tick { from { transform: translateY(-30%); opacity: 0.3; } to { transform: none; opacity: 1; } }
 
-/* Ticker */
-.ticker-track { display: inline-block; animation: ticker 45s linear infinite; }
-.ticker:hover .ticker-track { animation-play-state: paused; }
-@keyframes ticker { to { transform: translateX(-50%); } }
-.live-dot { animation: pulse-dot 1.4s ease-in-out infinite; box-shadow: 0 0 8px rgb(var(--accent)); }
+.live-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
 @keyframes pulse-dot { 50% { opacity: 0.3; } }
 
-/* Staggered reveal for lists of cards */
-.stagger > * { animation: page-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.stagger > *:nth-child(2) { animation-delay: 0.06s; }
-.stagger > *:nth-child(3) { animation-delay: 0.12s; }
-.stagger > *:nth-child(4) { animation-delay: 0.18s; }
-.stagger > *:nth-child(5) { animation-delay: 0.24s; }
-.stagger > *:nth-child(6) { animation-delay: 0.3s; }
-.stagger > *:nth-child(n + 7) { animation-delay: 0.36s; }
+/* Ticker */
+.ticker-track { display: inline-block; animation: ticker 50s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* Hazard stripe used on ops callouts */
+.hazard {
+  background: repeating-linear-gradient(-45deg, theme('colors.stencil') 0 10px, theme('colors.ink') 10px 20px);
+}
+
+/* Markdown content */
+.prose-rgn { @apply space-y-4 leading-relaxed text-slate-300; }
+.prose-rgn h1, .prose-rgn h2, .prose-rgn h3 { @apply font-display font-bold tracking-tight text-white; }
+.prose-rgn h1 { @apply text-3xl; }
+.prose-rgn h2 { @apply text-2xl; }
+.prose-rgn h3 { @apply text-xl; }
+.prose-rgn a { @apply text-stencil underline underline-offset-2; }
+.prose-rgn ul { @apply list-disc space-y-1 pl-6; }
+.prose-rgn ol { @apply list-decimal space-y-1 pl-6; }
+.prose-rgn blockquote { @apply border-l-4 border-accent/60 pl-4 italic text-slate-400; }
+.prose-rgn code { @apply bg-panel2 px-1 py-0.5 text-sm; }
+.prose-rgn pre { @apply overflow-x-auto bg-panel2 p-3; }
+.prose-rgn img { @apply max-w-full; }
+.prose-rgn table { @apply w-full border-collapse text-sm; }
+.prose-rgn th, .prose-rgn td { @apply border border-line px-3 py-1.5 text-left; }
+.prose-rgn hr { @apply border-line; }
 
 /* ---------- Boot terminal ---------- */
 html.rgn-booted #rgn-boot { display: none; }
@@ -199,6 +209,12 @@ html.rgn-booted #rgn-boot { display: none; }
 .boot-caret { animation: blink 0.9s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .boot-flicker { animation: flicker 3s infinite; }
+@keyframes flicker {
+  0%, 92%, 100% { opacity: 1; }
+  93% { opacity: 0.6; }
+  94% { opacity: 1; }
+  96% { opacity: 0.75; }
+}
 .boot-pulse { animation: boot-pulse 1.8s ease-in-out infinite; }
 @keyframes boot-pulse { 50% { box-shadow: 0 0 24px rgb(95 212 255 / 0.45); } }
 .boot-granted { animation: granted 0.6s ease-out both; }
@@ -208,7 +224,6 @@ html.rgn-booted #rgn-boot { display: none; }
   60% { opacity: 0.4; }
   100% { opacity: 1; transform: none; filter: none; }
 }
-/* CRT power-off: squash to a line, then to a dot */
 .boot-exit { animation: crt-off 0.75s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
 @keyframes crt-off {
   0% { transform: scale(1, 1); filter: brightness(1); }
@@ -218,6 +233,6 @@ html.rgn-booted #rgn-boot { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .ticker-track { animation: none !important; }
 }

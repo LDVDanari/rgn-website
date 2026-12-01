@@ -1,5 +1,4 @@
-import DecryptText from './DecryptText';
-
+// Armor-plate page header: the page name painted on a white plate.
 export default function PageHeader({
   title,
   subtitle,
@@ -10,16 +9,12 @@ export default function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="relative mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+    <div className="plate-seams chamfer mb-8 flex flex-wrap items-end justify-between gap-4 px-6 py-6 text-ink sm:px-8">
       <div>
-        <p className="mb-1 font-mono text-[11px] tracking-[0.3em] text-term/60">// ACCESSING RECORDS</p>
-        <h1 className="font-display text-4xl font-bold uppercase tracking-wide text-white">
-          <DecryptText text={title} />
-        </h1>
-        {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
+        <h1 className="font-stencil text-4xl leading-none sm:text-5xl">{title}</h1>
+        {subtitle && <p className="mt-2 text-ink/70">{subtitle}</p>}
       </div>
       {action}
-      <span className="absolute -bottom-px left-0 h-px w-24 bg-accent shadow-[0_0_10px_rgb(var(--accent))]" />
     </div>
   );
 }

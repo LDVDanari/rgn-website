@@ -4,127 +4,160 @@ import { site } from '@/config/site';
 import { isEnabled } from '@/lib/modules';
 import { excerpt, eventTypeLabel } from '@/lib/utils';
 import LocalTime from '@/components/LocalTime';
-import HoloEmblem from '@/components/HoloEmblem';
-import TypeLine from '@/components/TypeLine';
-import DecryptText from '@/components/DecryptText';
+import Countdown from '@/components/Countdown';
+import BattalionStripes from '@/components/BattalionStripes';
 
 export default async function HomePage() {
+  const soon = new Date(Date.now() - 3 * 3600_000);
   const [news, events, battalions] = await Promise.all([
     isEnabled('announcements')
       ? db.announcement.findMany({ orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }], take: 4, include: { author: true } })
       : [],
     isEnabled('events')
-      ? db.event.findMany({ where: { startsAt: { gte: new Date(Date.now() - 3 * 3600_000) }, cancelled: false }, orderBy: { startsAt: 'asc' }, take: 4, include: { battalion: true } })
+      ? db.event.findMany({
+          where: { startsAt: { gte: soon }, cancelled: false },
+          orderBy: { startsAt: 'asc' },
+          take: 5,
+          include: { battalion: true, _count: { select: { rsvps: { where: { status: 'GOING' } } } } },
+        })
       : [],
-    isEnabled('battalions') ? db.battalion.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }], take: 8 }) : [],
+    isEnabled('battalions') ? db.battalion.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }) : [],
   ]);
+  const next = events.find((e) => e.startsAt.getTime() > Date.now()) ?? events[0];
 
   return (
     <div className="space-y-16">
-      {/* Hero: incoming holo-transmission */}
-      <section className="card relative grid items-center gap-8 overflow-hidden px-6 py-14 sm:px-12 sm:py-20 lg:grid-cols-[1.3fr_1fr]">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_30%,rgb(var(--accent)/0.22),transparent_55%)]" />
-        <div className="holo-grid pointer-events-none absolute inset-x-0 bottom-0 h-48" />
-        <div className="relative">
-          <p className="min-h-[3.2em] font-mono text-xs tracking-[0.3em] text-term">
-            <TypeLine
-              lines={[
-                `INCOMING TRANSMISSION // ${site.tagline.toUpperCase()}`,
-                'THE CLONE WARS ARE NOT OVER. YOUR BATTALION NEEDS YOU.',
-                'ALL UNITS: REPORT TO THE VENATOR HANGAR FOR BRIEFING.',
-              ]}
-            />
-          </p>
-          <h1 className="holo-flicker mt-4 font-display text-5xl font-bold uppercase leading-none tracking-wide text-white sm:text-7xl">
-            <DecryptText text={site.name} speed={35} />
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-slate-300">{site.description}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href={site.discordInvite} target="_blank" rel="noreferrer" className="btn-primary px-6 py-3">
-              Join the Discord
-            </a>
-            {isEnabled('applications') && (
-              <Link href="/applications" className="btn-ghost px-6 py-3">
-                Apply now
-              </Link>
+      {/* Hero: armor plate (name) locks against a visor panel (next deployment) */}
+      <section className="hero-anim grid gap-2 lg:grid-cols-[1.15fr_1fr]">
+        <div className="hero-plate-l plate-seams chamfer flex flex-col justify-between p-7 text-ink sm:p-10">
+          <div>
+            <h1 className="stencil-in font-stencil text-[clamp(4rem,11vw,8.5rem)] leading-[0.85]">RANCOR</h1>
+            <p className="mt-2 font-display text-xl font-bold tracking-[0.2em] text-ink/70 sm:text-2xl">GAMING NETWORK</p>
+          </div>
+          <div className="mt-10">
+            <p className="max-w-md text-lg text-ink/80">{site.description}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={site.discordInvite} target="_blank" rel="noreferrer" className="btn-primary px-6 py-3">
+                Join the Discord
+              </a>
+              {isEnabled('applications') && (
+                <Link href="/applications" className="btn-armor px-6 py-3">
+                  Apply to serve
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="hero-plate-r chamfer relative overflow-hidden bg-[#0b0f14] p-7 sm:p-10" style={{ boxShadow: 'inset 0 0 0 1px #2b3643' }}>
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_100%_0%,rgb(95_212_255/0.14),transparent_60%)]" />
+          <div className="visor-on relative flex h-full flex-col">
+            {isEnabled('events') && next ? (
+              <>
+                <p className="flex items-center gap-2 font-display text-sm font-bold text-term">
+                  <span className="live-dot h-2 w-2 rounded-full bg-term" /> Next deployment
+                </p>
+                <p className="mt-3 font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl">{next.title}</p>
+                <p className="mt-1 text-muted">
+                  {eventTypeLabel[next.type]}
+                  {next.battalion ? `, led by the ${next.battalion.name}` : ', all battalions'}
+                </p>
+                <div className="my-8">
+                  <Countdown iso={next.startsAt.toISOString()} />
+                </div>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+                  <p className="text-sm text-muted">
+                    <span className="font-bold text-white">{next._count.rsvps}</span> troopers going, <LocalTime iso={next.startsAt.toISOString()} style="short" />
+                  </p>
+                  <Link href={`/events/${next.id}`} className="btn-primary">
+                    Read the briefing
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <div className="my-auto">
+                <p className="font-display text-sm font-bold text-term">Next deployment</p>
+                <p className="mt-3 font-display text-3xl font-extrabold text-white">No operations scheduled yet</p>
+                <p className="mt-2 text-muted">Command posts new ops here. Check the Discord for what&apos;s coming.</p>
+              </div>
             )}
           </div>
         </div>
-        <div className="relative mx-auto hidden w-full max-w-[380px] sm:block">
-          <HoloEmblem label={site.shortName} />
-        </div>
       </section>
-
-      <div className="grid gap-10 lg:grid-cols-3">
-        {/* News */}
-        {isEnabled('announcements') && (
-          <section className="lg:col-span-2">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="h-section">Latest news</h2>
-              <Link href="/announcements" className="text-sm text-muted hover:text-white">All news →</Link>
-            </div>
-            <div className="stagger space-y-3">
-              {news.length === 0 && <p className="card p-6 text-muted">No announcements yet.</p>}
-              {news.map((a) => (
-                <Link key={a.id} href={`/announcements/${a.slug}`} className="card block p-5 transition hover:border-accent/50">
-                  <div className="flex items-center gap-2 text-xs text-muted">
-                    {a.pinned && <span className="pill bg-accent/20 text-accent">Pinned</span>}
-                    <LocalTime iso={a.createdAt.toISOString()} style="date" /> · {a.author.name}
-                  </div>
-                  <h3 className="mt-1 font-display text-xl font-bold uppercase tracking-wide text-white">{a.title}</h3>
-                  <p className="mt-1 text-sm text-slate-400">{excerpt(a.body)}</p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Upcoming ops */}
-        {isEnabled('events') && (
-          <section>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="h-section">Upcoming ops</h2>
-              <Link href="/events" className="text-sm text-muted hover:text-white">Schedule →</Link>
-            </div>
-            <div className="stagger space-y-3">
-              {events.length === 0 && <p className="card p-6 text-muted">Nothing scheduled.</p>}
-              {events.map((e) => (
-                <Link key={e.id} href={`/events/${e.id}`} className="card block p-4 transition hover:border-accent/50">
-                  <span className="pill bg-panel2 text-muted">{eventTypeLabel[e.type]}</span>
-                  <h3 className="mt-2 font-display text-lg font-bold uppercase tracking-wide text-white">{e.title}</h3>
-                  <p className="text-sm text-accent">
-                    <LocalTime iso={e.startsAt.toISOString()} style="short" />
-                  </p>
-                  {e.battalion && <p className="text-xs text-muted">{e.battalion.name}</p>}
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
 
       {/* Battalions */}
       {isEnabled('battalions') && battalions.length > 0 && (
         <section>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="h-section">Battalions</h2>
-            <Link href="/battalions" className="text-sm text-muted hover:text-white">All battalions →</Link>
+          <div className="mb-5 flex items-end justify-between gap-4">
+            <h2 className="h-section">Choose your battalion</h2>
+            <Link href="/battalions" className="font-display font-bold text-stencil hover:underline">
+              All battalions
+            </Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {battalions.map((b) => (
-              <Link
-                key={b.id}
-                href={`/battalions/${b.slug}`}
-                className="card group p-4 transition hover:-translate-y-0.5"
-                style={{ borderTopColor: b.color, borderTopWidth: 3 }}
-              >
-                <p className="font-display text-2xl font-bold" style={{ color: b.color }}>{b.shortName}</p>
-                <p className="text-sm text-slate-300">{b.name}</p>
-              </Link>
-            ))}
-          </div>
+          <BattalionStripes
+            battalions={battalions.map((b) => ({ id: b.id, slug: b.slug, name: b.name, shortName: b.shortName, tagline: b.tagline, color: b.color, recruiting: b.recruiting }))}
+          />
         </section>
       )}
+
+      <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
+        {/* News */}
+        {isEnabled('announcements') && (
+          <section>
+            <div className="mb-5 flex items-end justify-between">
+              <h2 className="h-section">From command</h2>
+              <Link href="/announcements" className="font-display font-bold text-stencil hover:underline">All news</Link>
+            </div>
+            <div className="divide-y divide-line border-y border-line">
+              {news.length === 0 && <p className="py-6 text-muted">No announcements yet.</p>}
+              {news.map((a, i) => (
+                <Link key={a.id} href={`/announcements/${a.slug}`} className="group block py-5">
+                  <p className="text-sm text-muted">
+                    {a.pinned && <span className="pill mr-2 bg-accent text-white">Pinned</span>}
+                    <LocalTime iso={a.createdAt.toISOString()} style="date" />, {a.author.name}
+                  </p>
+                  <h3 className={`mt-1 font-display font-extrabold leading-tight text-white group-hover:text-stencil ${i === 0 ? 'text-3xl' : 'text-2xl'}`}>{a.title}</h3>
+                  {i === 0 && <p className="mt-2 text-slate-400">{excerpt(a.body, 220)}</p>}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Ops schedule */}
+        {isEnabled('events') && (
+          <section>
+            <div className="mb-5 flex items-end justify-between">
+              <h2 className="h-section">Ops schedule</h2>
+              <Link href="/events" className="font-display font-bold text-stencil hover:underline">Full schedule</Link>
+            </div>
+            <ol className="space-y-1.5">
+              {events.length === 0 && <li className="text-muted">Nothing scheduled.</li>}
+              {events.map((e) => (
+                <li key={e.id}>
+                  <Link
+                    href={`/events/${e.id}`}
+                    className="card grid grid-cols-[100px_1fr] items-center gap-4 p-4"
+                    style={{ boxShadow: `inset 4px 0 0 ${e.battalion?.color ?? '#e3b23c'}, inset 0 0 0 1px #2b3643` }}
+                  >
+                    <span className="text-center leading-tight">
+                      <span className="block font-display text-sm font-bold text-muted"><LocalTime iso={e.startsAt.toISOString()} style="weekday" /></span>
+                      <span className="block whitespace-nowrap font-stencil text-xl text-stencil"><LocalTime iso={e.startsAt.toISOString()} style="time" /></span>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate font-display text-lg font-extrabold text-white">{e.title}</span>
+                      <span className="block text-sm text-muted">
+                        {eventTypeLabel[e.type]}
+                        {e.battalion ? `, ${e.battalion.shortName}` : ''}, {e._count.rsvps} going
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

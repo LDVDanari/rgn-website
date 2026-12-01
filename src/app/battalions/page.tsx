@@ -13,7 +13,7 @@ export default async function BattalionsPage() {
   return (
     <>
       <PageHeader title="Battalions" subtitle="The units of the Grand Army of the Republic" />
-      <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {battalions.length === 0 && <p className="card p-6 text-muted">No battalions have been added yet.</p>}
         {battalions.map((b) => (
           <Link

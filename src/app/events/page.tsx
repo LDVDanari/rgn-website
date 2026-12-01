@@ -31,7 +31,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { pas
           </div>
         }
       />
-      <div className="stagger space-y-3">
+      <div className="space-y-3">
         {events.length === 0 && <p className="card p-6 text-muted">{past ? 'No past events.' : 'Nothing scheduled yet.'}</p>}
         {events.map((e) => (
           <Link

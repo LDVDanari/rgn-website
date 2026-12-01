@@ -40,12 +40,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Navbar />
         <CommsTicker />
         <main className="container-x flex-1 py-8">{children}</main>
-        <footer className="border-t border-line py-8 text-center text-sm text-muted">
-          <p className="font-display uppercase tracking-widest">{site.name}</p>
-          <p className="mt-1 font-mono text-[11px] tracking-[0.2em] text-term/50">TRANSMISSION SECURE // GAR NETWORK NODE RGN-7</p>
-          <p className="mt-2 text-xs">
-            Not affiliated with Lucasfilm, Disney, or Facepunch. Star Wars is a trademark of Lucasfilm Ltd.
-          </p>
+        <footer className="plate mt-16 text-ink">
+          <div className="hazard h-1.5" aria-hidden />
+          <div className="container-x flex flex-wrap items-end justify-between gap-6 py-10">
+            <div>
+              <p className="font-stencil text-3xl leading-none">RANCOR</p>
+              <p className="font-display text-xs font-bold tracking-[0.18em] text-ink/60">GAMING NETWORK</p>
+              <p className="mt-3 max-w-sm text-sm text-ink/70">{site.tagline}. Join us on Discord to get started.</p>
+            </div>
+            <p className="max-w-xs text-xs text-ink/60">
+              Fan community. Not affiliated with Lucasfilm, Disney, or Facepunch. Star Wars is a trademark of Lucasfilm Ltd.
+            </p>
+          </div>
         </footer>
       </body>
     </html>
