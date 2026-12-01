@@ -1,0 +1,190 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  STAFF
+  ADMIN
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  steamId   String   @unique @db.VarChar(32)
+  name      String   @db.VarChar(64)
+  avatar    String?  @db.VarChar(255)
+  role      Role     @default(USER)
+  banned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  lastSeen  DateTime @default(now())
+
+  announcements Announcement[]
+  hostedEvents  Event[]         @relation("EventHost")
+  rsvps         EventRsvp[]
+  threads       ForumThread[]
+  posts         ForumPost[]
+  applications  Application[]   @relation("Applicant")
+  reviews       Application[]   @relation("Reviewer")
+}
+
+// ---------- Announcements ----------
+
+model Announcement {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(150)
+  slug      String   @unique @db.VarChar(170)
+  body      String   @db.Text
+  pinned    Boolean  @default(false)
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([pinned, createdAt])
+}
+
+// ---------- Events & operations ----------
+
+enum EventType {
+  OPERATION
+  EVENT
+  TRAINING
+  MEETING
+}
+
+enum RsvpStatus {
+  GOING
+  MAYBE
+  NOT_GOING
+}
+
+model Event {
+  id          Int         @id @default(autoincrement())
+  title       String      @db.VarChar(150)
+  type        EventType   @default(OPERATION)
+  description String      @db.Text
+  startsAt    DateTime
+  endsAt      DateTime?
+  location    String?     @db.VarChar(120)
+  cancelled   Boolean     @default(false)
+  hostId      Int
+  host        User        @relation("EventHost", fields: [hostId], references: [id])
+  battalionId Int?
+  battalion   Battalion?  @relation(fields: [battalionId], references: [id], onDelete: SetNull)
+  rsvps       EventRsvp[]
+  createdAt   DateTime    @default(now())
+
+  @@index([startsAt])
+}
+
+model EventRsvp {
+  eventId   Int
+  userId    Int
+  status    RsvpStatus
+  event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt DateTime   @updatedAt
+
+  @@id([eventId, userId])
+}
+
+// ---------- Battalions (info pages only, no rosters) ----------
+
+model Battalion {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(80)
+  shortName   String   @db.VarChar(20)
+  slug        String   @unique @db.VarChar(90)
+  tagline     String?  @db.VarChar(160)
+  description String   @db.Text
+  logoUrl     String?  @db.VarChar(255)
+  color       String   @default("#c82634") @db.VarChar(9)
+  leadership  String?  @db.Text
+  recruiting  Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  events      Event[]
+}
+
+// ---------- Forums ----------
+
+model ForumCategory {
+  id            Int           @id @default(autoincrement())
+  name          String        @db.VarChar(80)
+  slug          String        @unique @db.VarChar(90)
+  description   String?       @db.VarChar(255)
+  sortOrder     Int           @default(0)
+  staffOnlyPost Boolean       @default(false) // only staff can start threads
+  staffOnlyView Boolean       @default(false) // hidden from non-staff
+  threads       ForumThread[]
+}
+
+model ForumThread {
+  id         Int           @id @default(autoincrement())
+  title      String        @db.VarChar(150)
+  categoryId Int
+  category   ForumCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  authorId   Int
+  author     User          @relation(fields: [authorId], references: [id])
+  pinned     Boolean       @default(false)
+  locked     Boolean       @default(false)
+  createdAt  DateTime      @default(now())
+  lastPostAt DateTime      @default(now())
+  posts      ForumPost[]
+
+  @@index([categoryId, pinned, lastPostAt])
+}
+
+model ForumPost {
+  id        Int         @id @default(autoincrement())
+  threadId  Int
+  thread    ForumThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorId  Int
+  author    User        @relation(fields: [authorId], references: [id])
+  body      String      @db.Text
+  createdAt DateTime    @default(now())
+  editedAt  DateTime?
+
+  @@index([threadId, createdAt])
+}
+
+// ---------- Applications ----------
+
+enum AppStatus {
+  PENDING
+  ACCEPTED
+  DENIED
+}
+
+model ApplicationForm {
+  id           Int           @id @default(autoincrement())
+  name         String        @db.VarChar(100)
+  slug         String        @unique @db.VarChar(110)
+  description  String?       @db.Text
+  // [{ "id": "age", "label": "How old are you?", "type": "short" | "long", "required": true }]
+  questions    Json
+  open         Boolean       @default(true)
+  sortOrder    Int           @default(0)
+  applications Application[]
+}
+
+model Application {
+  id         Int             @id @default(autoincrement())
+  formId     Int
+  form       ApplicationForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+  userId     Int
+  user       User            @relation("Applicant", fields: [userId], references: [id])
+  answers    Json
+  status     AppStatus       @default(PENDING)
+  reviewerId Int?
+  reviewer   User?           @relation("Reviewer", fields: [reviewerId], references: [id])
+  reviewNote String?         @db.Text
+  createdAt  DateTime        @default(now())
+  reviewedAt DateTime?
+
+  @@index([status, createdAt])
+}
