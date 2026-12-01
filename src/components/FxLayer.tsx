@@ -116,7 +116,7 @@ export default function FxLayer() {
   if (!alert) return null;
   return (
     <div className="red-alert-overlay pointer-events-none fixed inset-0 z-[80]" role="alert">
-      <div className="absolute inset-x-0 top-1/3 text-center">
+      <div className="absolute inset-x-0 top-1/3 bg-black/70 py-8 text-center backdrop-blur-sm">
         <p className="red-alert-text font-stencil text-[clamp(2.5rem,9vw,7rem)] leading-none text-red-500">RED ALERT</p>
         <p className="mt-3 font-display text-lg font-bold tracking-[0.3em] text-red-300">PROTOCOL 66 IN EFFECT</p>
         <p className="mt-6 font-mono text-xs text-red-300/70">Press Esc to stand down</p>

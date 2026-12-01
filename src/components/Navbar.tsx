@@ -13,16 +13,16 @@ export default async function Navbar() {
       <div className="container-x flex h-16 items-center gap-6">
         <Link href="/" className="flex items-center gap-3 text-ink">
           <span className="chamfer-sm grid h-10 w-10 place-items-center bg-accent font-stencil text-xl text-white">R</span>
-          <span className="hidden leading-none xl:block">
+          <span className="hidden whitespace-nowrap leading-none xl:block">
             <span className="block font-stencil text-2xl">RANCOR</span>
-            <span className="block font-display text-[11px] font-bold tracking-[0.18em] text-ink/60">GAMING NETWORK</span>
+            <span className="block whitespace-nowrap font-display text-[11px] font-bold tracking-[0.18em] text-ink/60">GAMING NETWORK</span>
           </span>
           <span className="font-stencil text-2xl xl:hidden">RGN</span>
         </Link>
 
         <nav className="hidden flex-1 items-center gap-1 md:flex">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="nav-link px-3 py-2 font-display text-[17px] font-bold text-ink/80 hover:text-ink">
+            <Link key={l.href} href={l.href} className="nav-link px-2.5 py-2 font-display text-[17px] font-bold text-ink/80 hover:text-ink">
               {l.label}
             </Link>
           ))}

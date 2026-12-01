@@ -215,6 +215,7 @@ export default function HoloMap({ planets, ops }: { planets: Planet[]; ops: MapO
     };
 
     resize();
+    if (w < 600) view.current.zoom = view.current.targetZoom = 1.6;
     raf = requestAnimationFrame(draw);
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
