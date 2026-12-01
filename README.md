@@ -54,6 +54,24 @@ For the bot and the loading screen, there are read-only JSON feeds:
 - `GET /api/public/events?limit=10`
 - `GET /api/public/announcements?limit=5`
 
+## Sound effects
+
+The terminal login plays synthesized beeps by default. To use your own audio:
+
+1. Put the files in `public/sounds/` (mp3, ogg or wav; keep them short and small).
+2. Map them in `SOUND_FILES` at the top of `src/lib/sfx.ts`:
+   ```ts
+   export const SOUND_FILES = {
+     start: '/sounds/terminal-on.mp3',
+     key: '/sounds/key.wav',
+     granted: '/sounds/access-granted.mp3',
+     powerDown: '/sounds/power-down.ogg',
+   };
+   ```
+3. Any effect without a file keeps using the synth. Effects: `start`, `key` (each typed character), `line`, `ok`, `granted`, `powerDown`, `click`.
+
+Only use audio you have the rights to (your own recordings, CC0 or properly licensed packs). Sounds ripped from games are copyrighted.
+
 ## Layout
 
 ```

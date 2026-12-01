@@ -45,6 +45,7 @@ export default function BootSequence({ userName, battalionCount, siteName }: { u
 
   const run = useCallback(async () => {
     unlockAudio();
+    sfx.start();
     setPhase('boot');
     for (const l of script) {
       if (cancelled.current) return;
