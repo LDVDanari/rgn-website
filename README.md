@@ -30,24 +30,6 @@ npm run dev                 # http://localhost:3000
 
 Steam login only works when `SITE_URL` matches the address in your browser (`http://localhost:3000` for local).
 
-## Deploy on Netlify
-
-This is a full server app (Steam login, database, API routes), so it deploys from GitHub, not by drag-and-drop.
-
-1. **Database first.** Netlify doesn't host MySQL, so you need one reachable from the internet. Options: your existing MySQL host (allow remote connections), or a managed one like PlanetScale, Aiven or Railway. Create a database called `rgn_website`.
-   Add `?connection_limit=5` to the end of `DATABASE_URL`, because serverless functions open many short connections.
-2. In Netlify: **Add new site → Import an existing project → GitHub →** `LDVDanari/rgn-website`. The settings come from `netlify.toml`, so leave them as they are.
-3. **Site configuration → Environment variables**, add:
-   - `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_STEAM_IDS`, `STEAM_API_KEY`
-   - `SITE_URL`: your Netlify address, e.g. `https://rgn.netlify.app` (or your custom domain once it's connected). Steam login only works when this matches exactly.
-   - Optional: the Discord webhooks, push keys, and `CRON_SECRET`
-4. **Deploy.** The build creates or updates the database tables (`prisma db push`), so the first deploy sets everything up.
-5. Sign in with Steam, then load the starter content from your own computer: `DATABASE_URL="..." node prisma/seed.mjs`.
-
-Op reminders run automatically on Netlify: `netlify/functions/op-reminders.mts` is a scheduled function that runs every 5 minutes once `CRON_SECRET` is set. No Coolify task is needed.
-
-If you change `SITE_URL` or `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, trigger a new deploy so the change takes effect.
-
 ## Deploy on Coolify
 
 1. Push this folder to a GitHub repo (e.g. `LDVDanari/rgn-website`).

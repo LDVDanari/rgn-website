@@ -1,7 +1,5 @@
 generator client {
-  provider      = "prisma-client-js"
-  // native = your machine/Docker; rhel-openssl-3.0.x = Netlify Functions
-  binaryTargets = ["native", "rhel-openssl-3.0.x", "debian-openssl-3.0.x"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
