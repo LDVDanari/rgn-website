@@ -39,7 +39,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="stagger grid gap-4 sm:grid-cols-2">
         {forms.length === 0 && <p className="card p-6 text-muted">No applications are open right now.</p>}
         {forms.map((f) => (
           <div key={f.id} className="card flex flex-col p-6">

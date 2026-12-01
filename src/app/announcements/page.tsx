@@ -24,7 +24,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
   return (
     <>
       <PageHeader title="News" subtitle="Announcements from the command staff" />
-      <div className="space-y-4">
+      <div className="stagger space-y-4">
         {items.length === 0 && <p className="card p-6 text-muted">No announcements yet.</p>}
         {items.map((a) => (
           <Link key={a.id} href={`/announcements/${a.slug}`} className="card block p-6 transition hover:border-accent/50">
