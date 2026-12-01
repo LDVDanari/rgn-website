@@ -8,6 +8,8 @@ import { rsvp } from '@/actions/events';
 import Markdown from '@/components/Markdown';
 import LocalTime from '@/components/LocalTime';
 import Avatar from '@/components/Avatar';
+import BriefingPlayer from '@/components/BriefingPlayer';
+import { planetByKey } from '@/config/galaxy';
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
   const e = await db.event.findUnique({ where: { id: Number(params.id) || 0 } });
@@ -38,27 +40,33 @@ export default async function EventPage({ params }: { params: { id: string } }) 
   const going = e.rsvps.filter((r) => r.status === 'GOING');
   const maybe = e.rsvps.filter((r) => r.status === 'MAYBE');
   const isPast = e.startsAt.getTime() < Date.now() - 3 * 3600_000;
+  const planet = e.planet ? planetByKey[e.planet] : null;
 
   return (
     <div className="grid gap-8 lg:grid-cols-3">
       <article className="lg:col-span-2">
-        <Link href="/events" className="text-sm text-muted hover:text-white">← All events</Link>
+        <Link href="/events" className="font-display font-bold text-stencil hover:underline">All operations</Link>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="pill bg-accent/20 text-accent">{eventTypeLabel[e.type]}</span>
           {e.cancelled && <span className="pill bg-red-950 text-red-300">Cancelled</span>}
           {e.battalion && (
-            <Link href={`/battalions/${e.battalion.slug}`} className="pill" style={{ background: `${e.battalion.color}33`, color: e.battalion.color }}>
+            <Link href={`/battalions/${e.battalion.slug}`} className="pill text-ink" style={{ background: e.battalion.color }}>
               {e.battalion.name}
             </Link>
           )}
+          {planet && (
+            <Link href="/map" className="pill bg-panel2 text-slate-200">
+              {planet.name}, {planet.region}
+            </Link>
+          )}
         </div>
-        <h1 className="mt-2 font-display text-4xl font-bold uppercase tracking-wide text-white sm:text-5xl">{e.title}</h1>
-        <div className="mt-8">
-          <Markdown>{e.description}</Markdown>
+        <div className="mt-4">
+          <BriefingPlayer eventId={e.id} title={e.title} kicker={`${eventTypeLabel[e.type]} briefing`}>
+            <Markdown>{e.description}</Markdown>
+          </BriefingPlayer>
         </div>
       </article>
 
-      <aside className="space-y-4">
+      <aside className="briefing-aside space-y-4">
         <div className="card space-y-3 p-5 text-sm">
           <div>
             <p className="label">When</p>

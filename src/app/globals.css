@@ -200,6 +200,87 @@ html:not(.rgn-booted) .hero-anim { animation-play-state: paused !important; }
 .prose-rgn th, .prose-rgn td { @apply border border-line px-3 py-1.5 text-left; }
 .prose-rgn hr { @apply border-line; }
 
+/* ---------- Trooper ID card ---------- */
+.id-card { box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7); }
+.id-shine {
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.55) 45%, transparent 60%);
+  background-size: 250% 100%;
+  animation: id-shine 4.5s ease-in-out 0.6s infinite;
+  mix-blend-mode: soft-light;
+}
+@keyframes id-shine { 0% { background-position: 120% 0; } 40%, 100% { background-position: -120% 0; } }
+.card-drop { animation: card-drop 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+@keyframes card-drop { from { transform: translateY(-40px) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Cinematic briefing ---------- */
+.brief-hidden { opacity: 0; transform: translateY(8px); }
+.brief-shown { animation: brief-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes brief-in {
+  0% { opacity: 0; transform: translateY(8px); filter: brightness(2.2); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+.brief-stamp.is-playing { animation: stamp 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes stamp { from { transform: scale(1.8); opacity: 0; } to { transform: none; opacity: 1; } }
+/* RSVP panel waits for the briefing to finish */
+html:not(.briefing-done) .briefing-aside { opacity: 0; transform: translateX(24px); pointer-events: none; }
+.briefing-aside { transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* ---------- Battalion war room ---------- */
+.war-stripes {
+  background: repeating-linear-gradient(-60deg, transparent 0 28px, var(--stripe) 28px 34px);
+  opacity: 0.12;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%);
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+  animation: stripes-move 6s linear infinite;
+}
+@keyframes stripes-move { to { background-position: 68px 0; } }
+.insignia-ring { animation: spin 30s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.insignia-in { animation: insignia-in 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.2) 0.1s both; }
+@keyframes insignia-in { from { transform: scale(0.6) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Tilt glare, sparks, red alert ---------- */
+a.card, .tilt { transition: transform 0.15s ease-out, background-color 0.2s ease; will-change: transform; }
+a.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(300px circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.07), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+a.card:hover::after { opacity: 1; }
+
+.spark {
+  position: fixed;
+  z-index: 95;
+  width: 4px;
+  height: 4px;
+  pointer-events: none;
+  animation: spark 0.55s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+@keyframes spark {
+  from { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); opacity: 0; }
+}
+
+html.red-alert { --accent: 220 30 40; }
+html.red-alert body { animation: alert-shake 0.4s ease-in-out 2; }
+html.red-alert .plate,
+html.red-alert .plate-seams { filter: sepia(1) hue-rotate(-50deg) saturate(4) brightness(0.75); transition: filter 0.3s; }
+html.red-alert .ticker { background: #3b0a0e; color: #fca5a5; }
+html.red-alert .text-term { color: #f87171 !important; }
+html.red-alert .bg-term { background: #ef4444 !important; }
+.red-alert-overlay {
+  background: radial-gradient(ellipse at center, rgb(220 30 40 / 0.12), rgb(120 0 10 / 0.55));
+  animation: alert-pulse 1.4s ease-in-out infinite;
+}
+.red-alert-text { text-shadow: 0 0 30px rgb(239 68 68 / 0.8); animation: flicker 1.4s infinite; }
+@keyframes alert-pulse { 50% { opacity: 0.45; } }
+@keyframes alert-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
 /* ---------- Boot terminal ---------- */
 html.rgn-booted #rgn-boot { display: none; }
 .boot { color: #5fd4ff; text-shadow: 0 0 6px rgb(95 212 255 / 0.6); }
@@ -231,6 +312,9 @@ html.rgn-booted #rgn-boot { display: none; }
   80% { transform: scale(0.004, 0.004); filter: brightness(4); opacity: 1; }
   100% { transform: scale(0, 0); opacity: 0; }
 }
+
+html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+html.calm .ticker-track { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }

@@ -7,7 +7,7 @@
 //
 // Browsers only allow sound after a click/keypress, which the boot screen provides.
 
-export type SfxName = 'start' | 'key' | 'line' | 'ok' | 'granted' | 'powerDown' | 'click';
+export type SfxName = 'start' | 'key' | 'line' | 'ok' | 'granted' | 'powerDown' | 'click' | 'klaxon' | 'whoosh';
 
 // Map each effect to a file in /public/sounds, or leave it out to use the synth.
 // Example: { granted: '/sounds/access-granted.mp3', powerDown: '/sounds/hyperspace.ogg' }
@@ -96,6 +96,12 @@ const synth: Record<SfxName, () => void> = {
   },
   powerDown: () => tone(400, 0.45, 'sine', 0.06, 40),
   click: () => tone(1200, 0.03, 'square', 0.015),
+  // Two-tone alarm sweep
+  klaxon: () => {
+    tone(520, 0.5, 'sawtooth', 0.05, 780);
+    setTimeout(() => tone(780, 0.5, 'sawtooth', 0.05, 520), 520);
+  },
+  whoosh: () => tone(180, 0.6, 'sine', 0.05, 1400),
 };
 
 function play(name: SfxName) {
@@ -111,4 +117,6 @@ export const sfx = {
   granted: () => play('granted'),
   powerDown: () => play('powerDown'),
   click: () => play('click'),
+  klaxon: () => play('klaxon'),
+  whoosh: () => play('whoosh'),
 };

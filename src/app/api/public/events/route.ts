@@ -26,6 +26,7 @@ export async function GET(req: NextRequest) {
       startsAt: e.startsAt.toISOString(),
       endsAt: e.endsAt?.toISOString() ?? null,
       location: e.location,
+      planet: e.planet,
       host: e.host.name,
       battalion: e.battalion,
       going: e._count.rsvps,

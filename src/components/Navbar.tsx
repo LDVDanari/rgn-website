@@ -39,10 +39,10 @@ export default async function Navbar() {
                   Command
                 </Link>
               )}
-              <div className="flex items-center gap-2">
+              <Link href="/profile" className="flex items-center gap-2" title="Your ID card">
                 <Avatar src={user.avatar} name={user.name} size={32} />
                 <span className="hidden text-sm font-bold text-ink lg:block">{user.name}</span>
-              </div>
+              </Link>
               <form action="/api/auth/logout" method="post">
                 <button className="text-xs text-ink/60 hover:text-ink">Log out</button>
               </form>

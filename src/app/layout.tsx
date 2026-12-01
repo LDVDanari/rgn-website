@@ -8,6 +8,9 @@ import Navbar from '@/components/Navbar';
 import BootSequence from '@/components/BootSequence';
 import Starfield from '@/components/Starfield';
 import CommsTicker from '@/components/CommsTicker';
+import EffectsToggle from '@/components/EffectsToggle';
+import FxLayer from '@/components/FxLayer';
+import { headScript } from '@/lib/effects';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,8 +20,6 @@ export const metadata: Metadata = {
   openGraph: { title: site.name, description: site.description, siteName: site.name },
 };
 
-// Runs before first paint: hides the boot terminal for visitors who already saw it this session.
-const bootGate = `try{if(sessionStorage.getItem('rgn_booted')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rgn-booted')}catch(e){}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [user, battalionCount] = await Promise.all([
@@ -29,7 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: bootGate }} />
+        <script dangerouslySetInnerHTML={{ __html: headScript }} />
         <noscript>
           <style>{'#rgn-boot{display:none}'}</style>
         </noscript>
@@ -48,11 +49,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <p className="font-display text-xs font-bold tracking-[0.18em] text-ink/60">GAMING NETWORK</p>
               <p className="mt-3 max-w-sm text-sm text-ink/70">{site.tagline}. Join us on Discord to get started.</p>
             </div>
-            <p className="max-w-xs text-xs text-ink/60">
+            <div className="flex max-w-xs flex-col items-start gap-3 sm:items-end sm:text-right">
+              <EffectsToggle />
+              <p className="text-xs text-ink/60">
               Fan community. Not affiliated with Lucasfilm, Disney, or Facepunch. Star Wars is a trademark of Lucasfilm Ltd.
-            </p>
+              </p>
+            </div>
           </div>
         </footer>
+        <FxLayer />
       </body>
     </html>
   );

@@ -30,6 +30,7 @@ export type ModuleKey = keyof typeof modules;
 export const nav: { module: ModuleKey; label: string; href: string }[] = [
   { module: 'announcements', label: 'News', href: '/announcements' },
   { module: 'events', label: 'Operations', href: '/events' },
+  { module: 'events', label: 'Galaxy', href: '/map' },
   { module: 'battalions', label: 'Battalions', href: '/battalions' },
   { module: 'forums', label: 'Forums', href: '/forums' },
   { module: 'applications', label: 'Applications', href: '/applications' },

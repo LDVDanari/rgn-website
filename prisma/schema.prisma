@@ -22,6 +22,9 @@ model User {
   banned    Boolean  @default(false)
   createdAt DateTime @default(now())
   lastSeen  DateTime @default(now())
+  // Home battalion shown on the player's Trooper ID card (self-chosen, cosmetic)
+  battalionId Int?
+  battalion   Battalion? @relation(fields: [battalionId], references: [id], onDelete: SetNull)
 
   announcements Announcement[]
   hostedEvents  Event[]         @relation("EventHost")
@@ -71,6 +74,7 @@ model Event {
   startsAt    DateTime
   endsAt      DateTime?
   location    String?     @db.VarChar(120)
+  planet      String?     @db.VarChar(40) // key from src/config/galaxy.ts, shown on the holotable map
   cancelled   Boolean     @default(false)
   hostId      Int
   host        User        @relation("EventHost", fields: [hostId], references: [id])
@@ -108,6 +112,7 @@ model Battalion {
   recruiting  Boolean  @default(true)
   sortOrder   Int      @default(0)
   events      Event[]
+  idCards     User[]
 }
 
 // ---------- Forums ----------

@@ -7,6 +7,7 @@ import { requireUser } from '@/lib/session';
 import { requireModule } from '@/lib/modules';
 import { parseLocalDateTime } from '@/lib/utils';
 import { announceEvent, announceEventCancelled } from '@/lib/discord';
+import { planets } from '@/config/galaxy';
 
 const schema = z.object({
   title: z.string().trim().min(3).max(150),
@@ -14,6 +15,7 @@ const schema = z.object({
   description: z.string().trim().min(1).max(20_000),
   location: z.string().trim().max(120).optional(),
   battalionId: z.coerce.number().int().optional(),
+  planet: z.string().max(40).optional(),
 });
 
 export async function createEvent(formData: FormData) {
@@ -26,7 +28,9 @@ export async function createEvent(formData: FormData) {
     description: formData.get('description'),
     location: formData.get('location') || undefined,
     battalionId: formData.get('battalionId') || undefined,
+    planet: formData.get('planet') || undefined,
   });
+  if (data.planet && !planets.some((p) => p.key === data.planet)) data.planet = undefined;
 
   const tz = Number(formData.get('tzOffset') || 0);
   const startsAt = parseLocalDateTime(String(formData.get('startsAt')), tz);

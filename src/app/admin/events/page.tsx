@@ -4,6 +4,7 @@ import { isEnabled, requireModule } from '@/lib/modules';
 import { getCurrentUser, hasRole } from '@/lib/session';
 import { cancelEvent, createEvent, deleteEvent } from '@/actions/events';
 import { eventTypeLabel } from '@/lib/utils';
+import { planets } from '@/config/galaxy';
 import PageHeader from '@/components/PageHeader';
 import MarkdownField from '@/components/MarkdownField';
 import TzOffsetInput from '@/components/TzOffsetInput';
@@ -53,7 +54,14 @@ export default async function AdminEvents() {
           <label className="label" htmlFor="endsAt">Ends (optional)</label>
           <input id="endsAt" name="endsAt" type="datetime-local" className="input" />
         </div>
-        <div className="sm:col-span-2">
+        <div>
+          <label className="label" htmlFor="planet">Planet on the galaxy map (optional)</label>
+          <select id="planet" name="planet" className="input">
+            <option value="">Not on the map</option>
+            {planets.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}
+          </select>
+        </div>
+        <div>
           <label className="label" htmlFor="location">Location (optional)</label>
           <input id="location" name="location" maxLength={120} className="input" placeholder="Main server · Venator hangar" />
         </div>
