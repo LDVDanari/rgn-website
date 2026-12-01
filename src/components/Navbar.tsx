@@ -15,8 +15,8 @@ export default async function Navbar() {
           <span className="grid h-9 w-9 place-items-center rounded bg-accent font-display text-lg font-bold text-white">
             {site.shortName.slice(0, 1)}
           </span>
-          <span className="hidden font-display text-xl font-bold uppercase tracking-wider sm:block">{site.name}</span>
-          <span className="font-display text-xl font-bold uppercase tracking-wider sm:hidden">{site.shortName}</span>
+          <span className="hidden whitespace-nowrap font-display text-xl font-bold uppercase tracking-wider xl:block">{site.name}</span>
+          <span className="font-display text-xl font-bold uppercase tracking-wider xl:hidden">{site.shortName}</span>
         </Link>
 
         <nav className="hidden flex-1 items-center gap-1 md:flex">

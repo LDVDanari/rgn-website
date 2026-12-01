@@ -56,7 +56,7 @@ export function announceEvent(
 ) {
   const unix = Math.floor(e.startsAt.getTime() / 1000);
   return send(process.env.DISCORD_EVENTS_WEBHOOK, ping(pingRole), {
-    title: `🗓️ ${eventTypeLabel[e.type] ?? 'Event'}: ${e.title}`,
+    title: `🗓️ ${e.title.toLowerCase().startsWith((eventTypeLabel[e.type] ?? '').toLowerCase()) ? e.title : `${eventTypeLabel[e.type] ?? 'Event'}: ${e.title}`}`,
     url: siteUrl(`/events/${e.id}`),
     description: `${excerpt(e.description, 350)}\n\n[RSVP on the website](${siteUrl(`/events/${e.id}`)})`,
     fields: [
