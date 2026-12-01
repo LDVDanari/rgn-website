@@ -52,13 +52,8 @@ export default async function BattalionPage({ params }: { params: { slug: string
           <h1 className="mt-2 font-stencil text-5xl leading-[0.9] text-white sm:text-7xl">{b.name}</h1>
           {b.tagline && <p className="mt-3 max-w-lg text-lg text-slate-300">{b.tagline}</p>}
           <div className="mt-6 flex flex-wrap gap-3">
-            {b.recruiting && isEnabled('applications') && (
-              <Link href="/applications" className="btn-primary px-6 py-3">
-                Apply to join
-              </Link>
-            )}
             {events[0] && (
-              <Link href={`/events/${events[0].id}`} className="btn-ghost px-6 py-3">
+              <Link href={`/events/${events[0].id}`} className="btn-primary px-6 py-3">
                 Next op briefing
               </Link>
             )}
