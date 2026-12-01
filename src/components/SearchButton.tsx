@@ -31,7 +31,7 @@ export default function SearchButton() {
           <circle cx="10.5" cy="10.5" r="6.5" />
           <path d="m20 20-4.5-4.5" strokeLinecap="round" />
         </svg>
-        <kbd className="hidden rounded border border-ink/20 px-1.5 font-mono text-[11px] lg:inline">{mac ? '⌘K' : 'Ctrl K'}</kbd>
+        <kbd className="hidden rounded border border-ink/20 px-1.5 font-mono text-[11px] 2xl:inline">{mac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
       {open && <CommandPalette onClose={() => setOpen(false)} />}
     </>

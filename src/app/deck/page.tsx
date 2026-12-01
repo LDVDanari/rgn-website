@@ -74,7 +74,7 @@ export default async function DeckPage() {
         </div>
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
         <div className="space-y-8">
           {/* Next deployment */}
           {isEnabled('events') && (

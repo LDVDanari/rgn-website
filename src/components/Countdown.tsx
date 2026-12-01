@@ -36,7 +36,7 @@ export default function Countdown({ iso }: { iso: string }) {
       {units.map(([label, v], i) => (
         <div key={label} className="flex items-end gap-2 sm:gap-3">
           <div className="text-center">
-            <span key={now === null ? 'x' : v} className={`tick block font-stencil text-[clamp(2.2rem,3.4vw,3.5rem)] leading-none tabular-nums text-stencil ${now === null ? 'opacity-30' : ''}`}>
+            <span key={now === null ? 'x' : v} className={`tick block font-stencil text-[clamp(1.9rem,8vw,3.5rem)] lg:text-[clamp(2.2rem,3.4vw,3.5rem)] leading-none tabular-nums text-stencil ${now === null ? 'opacity-30' : ''}`}>
               {String(v).padStart(2, '0')}
             </span>
             <span className="mt-1 block font-display text-xs font-bold text-muted">{label}</span>

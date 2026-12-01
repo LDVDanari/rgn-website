@@ -54,6 +54,23 @@ For the bot and the loading screen, there are read-only JSON feeds:
 - `GET /api/public/events?limit=10`
 - `GET /api/public/announcements?limit=5`
 
+## Features at a glance
+
+- **Command deck** (`/deck`): each signed-in trooper's personal homepage
+- **Holocron archive** (`/archive`): rules, SOPs, ranks, guides and lore; staff edit under Command → Holocron Archive
+- **HoloNet search**: Ctrl/Cmd+K anywhere
+- **Forums**: rich editor, reactions, quoting, @mentions, plus a live chatbox on the homepage
+- **Medals**: Command → Medals to create medals and award them; they show on ID cards and service records (`/trooper/[id]`)
+- **Op debriefs**: Command → Op Debriefs after an op for the after-action report, screenshots and attendance
+- **Notifications**: comms icon in the navbar; optional browser push alerts
+
+### Op reminders and push alerts
+
+1. Generate push keys once with `npx web-push generate-vapid-keys` and set `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`. Rebuild after setting the public key.
+2. Set `CRON_SECRET`, then add a Coolify **Scheduled Task** that runs every 5 minutes:
+   `curl -fsS "https://your-domain/api/cron/reminders?key=YOUR_CRON_SECRET"`
+3. Players who RSVP'd Going get a reminder 30 minutes before the op, in the comms dropdown and as a browser alert if they turned alerts on.
+
 ## Sound effects
 
 The terminal login plays synthesized beeps by default. To use your own audio:

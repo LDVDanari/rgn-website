@@ -23,9 +23,9 @@ export default async function Navbar() {
           <span className="font-stencil text-2xl xl:hidden">RGN</span>
         </Link>
 
-        <nav className="hidden flex-1 items-center gap-1 md:flex">
+        <nav className="hidden flex-1 items-center gap-0 md:flex">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="nav-link px-2.5 py-2 font-display text-[17px] font-bold text-ink/80 hover:text-ink">
+            <Link key={l.href} href={l.href} className="nav-link px-2 py-2 font-display text-[16px] xl:px-2.5 xl:text-[17px] font-bold text-ink/80 hover:text-ink">
               {l.label}
             </Link>
           ))}
@@ -33,20 +33,20 @@ export default async function Navbar() {
 
         <div className="ml-auto flex items-center gap-3">
           <SearchButton />
-          <a href={site.discordInvite} target="_blank" rel="noreferrer" className="hidden font-display text-[15px] font-bold text-ink/70 hover:text-ink sm:block">
+          <a href={site.discordInvite} target="_blank" rel="noreferrer" className={`hidden font-display text-[15px] font-bold text-ink/70 hover:text-ink ${user ? '2xl:block' : 'sm:block'}`}>
             Discord
           </a>
           {user ? (
             <>
               {hasRole(user, 'STAFF') && (
-                <Link href="/admin" className="btn-armor px-4 py-2">
+                <Link href="/admin" className="btn-armor hidden px-4 py-2 sm:inline-flex">
                   Command
                 </Link>
               )}
               {isEnabled('notifications') && <NotificationBell />}
               <Link href="/deck" className="flex items-center gap-2" title="Your command deck">
                 <Avatar src={user.avatar} name={user.name} size={32} />
-                <span className="hidden text-sm font-bold text-ink lg:block">{user.name}</span>
+                <span className="hidden text-sm font-bold text-ink 2xl:block">{user.name}</span>
               </Link>
               <form action="/api/auth/logout" method="post">
                 <button className="text-xs text-ink/60 hover:text-ink">Log out</button>
